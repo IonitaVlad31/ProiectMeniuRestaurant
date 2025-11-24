@@ -1,0 +1,26 @@
+[
+  {
+    "gramaj": 450,
+    "vegetarian": true,
+    "nume": "Pizza Margherita",
+    "pret": 45.0
+  },
+  {
+    "gramaj": 400,
+    "vegetarian": false,
+    "nume": "Paste Carbonara",
+    "pret": 52.5
+  },
+  {
+    "volum": 400,
+    "esteAlcoolica": false,
+    "nume": "Limonada",
+    "pret": 15.0
+  },
+  {
+    "volum": 500,
+    "esteAlcoolica": false,
+    "nume": "Apa Plata",
+    "pret": 8.0
+  }
+]
