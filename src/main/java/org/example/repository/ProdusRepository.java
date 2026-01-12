@@ -1,8 +1,10 @@
-package org.example;
+package org.example.repository;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.Persistence;
+import org.example.Produs;
+
 import java.util.List;
 
 public class ProdusRepository {
@@ -39,6 +41,23 @@ public class ProdusRepository {
 
         em.getTransaction().commit();
         em.close();
+    }
+
+    public void stergeProdus(Produs produs) {
+        EntityManager em = emf.createEntityManager();
+        try {
+            em.getTransaction().begin();
+            Produs deSters = em.merge(produs);
+            em.remove(deSters);
+            em.getTransaction().commit();
+        } catch (Exception e) {
+            if (em.getTransaction().isActive()) {
+                em.getTransaction().rollback();
+            }
+            throw new RuntimeException("Nu se poate sterge produsul! Este folosit in comenzi istorice.");
+        } finally {
+            em.close();
+        }
     }
 
     public void close() {

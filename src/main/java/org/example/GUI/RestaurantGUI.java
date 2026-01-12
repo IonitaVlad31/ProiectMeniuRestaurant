@@ -7,7 +7,6 @@ import javafx.scene.control.TextField;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.GridPane;
 import javafx.stage.FileChooser;
-import org.example.*;
 import javafx.application.Application;
 import javafx.collections.ObservableList;
 import javafx.stage.Stage;
@@ -24,6 +23,9 @@ import java.io.IOException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import java.util.List;
 import com.fasterxml.jackson.databind.DeserializationFeature;
+import org.example.*;
+import org.example.repository.ProdusRepository;
+import org.example.repository.UserRepository;
 
 public class RestaurantGUI extends Application {
 
@@ -31,6 +33,18 @@ public class RestaurantGUI extends Application {
 
     @Override
     public void start(Stage primaryStage) {
+
+        UserRepository userRepo = new UserRepository();
+
+        if (userRepo.gasesteDupaUsername("admin") == null) {
+            System.out.println("Creez contul de ADMIN...");
+            userRepo.adaugaUser(new User("admin", "admin123", UserRole.ADMIN));
+        }
+
+        if (userRepo.gasesteDupaUsername("ospatar") == null) {
+            System.out.println("Creez contul de OSPATAR...");
+            userRepo.adaugaUser(new User("ospatar1", "1234", UserRole.OSPATAR));
+        }
 
         MenuBar menuBar = new MenuBar();
 

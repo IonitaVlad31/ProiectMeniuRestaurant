@@ -2,47 +2,112 @@ package org.example;
 
 import org.example.strategii.StrategieReducere;
 
-import java.util.HashMap;
-import java.util.Map;
+import jakarta.persistence.*;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.ArrayList;
 
+@Entity
 public class Comanda {
     public static final double TVA = 0.09;
 
-    private Map<Produs, Integer> articole = new HashMap<>();
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(name = "numar_masa")
+    private int numarMasa;
+
+    @Column(name = "data_ora")
+    private LocalDateTime dataOra;
+
+    @Column(name = "total")
+    private double total;
+
+    @OneToMany(mappedBy = "comanda", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    private List<ComandaItem> items = new ArrayList<>();
+
+    @ManyToOne
+    @JoinColumn(name = "user_id")
+    private User user;
+
+    @Transient
     private StrategieReducere strategie;
 
-    public Map<Produs, Integer> getArticole() {
-        return articole;
-    }
-
-    public void setStrategie(StrategieReducere strategie) {
-        this.strategie = strategie;
+    public Comanda() {
+        this.dataOra = LocalDateTime.now();
     }
 
     public void adaugaProdus(Produs produs, int cantitate) {
-        articole.merge(produs, cantitate, Integer::sum);
+        for(ComandaItem item : items) {
+            if(item.getProdus().getId().equals(produs.getId())) {
+                item.setCantitate(item.getCantitate() + cantitate);
+                return;
+            }
+        }
+
+        ComandaItem itemNou = new ComandaItem(produs, cantitate);
+        itemNou.setComanda(this);
+        items.add(itemNou);
+    }
+
+    public void scadeProdus(Produs produs) {
+        ComandaItem itemDeSters = null;
+
+        for (ComandaItem item : items) {
+            if (item.getProdus().getId().equals(produs.getId())) {
+                if (item.getCantitate() > 1) {
+                    item.setCantitate(item.getCantitate() - 1);
+                } else {
+                    itemDeSters = item;
+                }
+                break;
+            }
+        }
+
+        if (itemDeSters != null) {
+            items.remove(itemDeSters);
+            itemDeSters.setComanda(null);
+        }
     }
 
     public double calculareTotalBrut() {
         double totalBrut = 0;
-        for (Map.Entry<Produs, Integer> entry : articole.entrySet()) {
-            final Produs produs = entry.getKey();
-            final int cantitate = entry.getValue();
-            totalBrut += produs.getPret() * cantitate;
+        for (ComandaItem item : items) {
+            totalBrut += item.getProdus().getPret() * item.getCantitate();
         }
         return totalBrut;
     }
 
+    public List<ComandaItem> getItems() {
+        return items;
+    }
+
+    public StrategieReducere getStrategie() { return strategie; }
+    public void setStrategie(StrategieReducere strategie) {
+        this.strategie = strategie;
+    }
+
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+    public int getNumarMasa() { return numarMasa; }
+    public void setNumarMasa(int numarMasa) { this.numarMasa = numarMasa; }
+    public LocalDateTime getDataOra() { return dataOra; }
+    public User getUser() { return user; }
+    public void setUser(User user) { this.user = user; }
+    public double getTotal() { return total; }
+    public void setTotal(double total) { this.total = total; }
+
     public void afisareComanda() {
-        System.out.println("Detalii comanda:");
+        System.out.println("Detalii comanda #" + (id != null ? id : "Noua"));
         double totalBrut = calculareTotalBrut();
 
-        for (Map.Entry<Produs, Integer> entry : articole.entrySet()) {
-            final Produs produs = entry.getKey();
-            final int cantitate = entry.getValue();
-            final double subtotalProdus = produs.getPret() * cantitate;
+        for(ComandaItem item : items) {
             System.out.printf("%dx %s (%.2f RON) - %.2f RON\n",
-                    cantitate, produs.getNume(), produs.getPret(), subtotalProdus);
+                    item.getCantitate(),
+                    item.getProdus().getNume(),
+                    item.getProdus().getPret(),
+                    item.getValoareTotala());
         }
         System.out.println("-".repeat(30));
 
