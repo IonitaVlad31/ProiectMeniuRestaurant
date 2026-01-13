@@ -22,5 +22,6 @@ public class Launcher {
         userRepo.close();
 
         Application.launch(LoginGUI.class, args);
+//        Application.launch(RestaurantGUI.class, args);
     }
 }
