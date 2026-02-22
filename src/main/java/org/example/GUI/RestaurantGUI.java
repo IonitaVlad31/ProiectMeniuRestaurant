@@ -99,6 +99,21 @@ public class RestaurantGUI extends Application {
             repo.adaugaProdus(new Mancare("Pizza Margherita", 35.0, 450, true));
             repo.adaugaProdus(new Mancare("Burger Vita", 45.0, 350, false));
             repo.adaugaProdus(new Bautura("Cola", 7.0, 330, false));
+            repo.adaugaProdus(new Mancare("Pizza Diavola", 40.0, 500, false));
+            repo.adaugaProdus(new Mancare("Pizza Prosciutto", 38.0, 480, false));
+            repo.adaugaProdus(new Mancare("Burger Pui", 36.0, 300, true));
+            repo.adaugaProdus(new Mancare("Burger Post", 30.0, 320, true));
+            repo.adaugaProdus(new Bautura("Limonada", 18.0, 600, false));
+            repo.adaugaProdus(new Bautura("Apa Minerala", 5.0, 500, false));
+            repo.adaugaProdus(new Bautura("Apa plata", 4.0, 500, false));
+            repo.adaugaProdus(new Bautura("Fanta", 8.0, 330, false));
+            repo.adaugaProdus(new Mancare("Paste Carbonara", 42.0, 400, false));
+            repo.adaugaProdus(new Mancare("Paste Bolognese", 40.0, 420, false));
+            repo.adaugaProdus(new Mancare("Salata Caesar", 28.0, 250, false));
+            repo.adaugaProdus(new Mancare("Salata de Pui", 30.0, 300, false));
+            repo.adaugaProdus(new Mancare("Musaca", 32.0, 350, false));
+            repo.adaugaProdus(new Bautura("Ceai de fructe", 10.0, 400, false));
+            repo.adaugaProdus(new Bautura("Vin Rosu", 25.0, 150, true));
 
             listaProduse.setAll(repo.getToateProdusele());
         }

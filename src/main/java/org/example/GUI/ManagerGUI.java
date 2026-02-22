@@ -111,10 +111,41 @@ public class ManagerGUI {
         colPret.setCellValueFactory(new PropertyValueFactory<>("pret"));
 
         table.getColumns().addAll(colNume, colPret);
-        table.setItems(FXCollections.observableArrayList(produsRepo.getToateProdusele()));
+        Runnable refreshProduse = () ->
+                table.setItems(FXCollections.observableArrayList(produsRepo.getToateProdusele()));
+        refreshProduse.run();
 
         TextField txtNume = new TextField(); txtNume.setPromptText("Nume");
         TextField txtPret = new TextField(); txtPret.setPromptText("Pret");
+
+        ComboBox<String> cmbTip = new ComboBox<>(FXCollections.observableArrayList("Mancare", "Bautura"));
+        cmbTip.getSelectionModel().selectFirst();
+
+        TextField txtGramaj = new TextField();
+        txtGramaj.setPromptText("Gramaj (g)");
+        CheckBox chkVegetarian = new CheckBox("Vegetarian");
+
+        TextField txtVolum = new TextField();
+        txtVolum.setPromptText("Volum (ml)");
+        CheckBox chkAlcoolica = new CheckBox("Alcoolica");
+
+        Runnable updateFormVisibility = () -> {
+            boolean isMancare = "Mancare".equals(cmbTip.getValue());
+            txtGramaj.setDisable(!isMancare);
+            chkVegetarian.setDisable(!isMancare);
+
+            txtVolum.setDisable(isMancare);
+            chkAlcoolica.setDisable(isMancare);
+        };
+        cmbTip.setOnAction(e -> updateFormVisibility.run());
+        updateFormVisibility.run();
+
+        table.getSelectionModel().selectedItemProperty().addListener((obs, oldV, newV) -> {
+            if (newV == null) return;
+
+            txtNume.setText(newV.getNume());
+            txtPret.setText(String.valueOf(newV.getPret()));
+        });
 
         table.getSelectionModel().selectedItemProperty().addListener((obs, oldV, newV) -> {
             if (newV != null) {
@@ -123,6 +154,62 @@ public class ManagerGUI {
             }
         });
 
+        Button btnAdd = new Button("Adauga Produs");
+        btnAdd.setOnAction(e -> {
+            String nume = txtNume.getText() == null ? "" : txtNume.getText().trim();
+            String pretText = txtPret.getText() == null ? "" : txtPret.getText().trim();
+
+            if (nume.isEmpty() || pretText.isEmpty()) {
+                new Alert(Alert.AlertType.WARNING, "Completeaza Nume si Pret.").show();
+                return;
+            }
+
+            final double pret;
+            try {
+                pret = Double.parseDouble(pretText);
+            } catch (NumberFormatException ex) {
+                new Alert(Alert.AlertType.ERROR, "Pret invalid.").show();
+                return;
+            }
+
+            try {
+                Produs produsNou;
+                if ("Mancare".equals(cmbTip.getValue())) {
+                    int gramaj;
+                    try {
+                        gramaj = Integer.parseInt(txtGramaj.getText().trim());
+                    } catch (Exception ex) {
+                        new Alert(Alert.AlertType.ERROR, "Gramaj invalid.").show();
+                        return;
+                    }
+                    boolean vegetarian = chkVegetarian.isSelected();
+                    produsNou = new Mancare(nume, pret, gramaj, vegetarian);
+                } else {
+                    int volum;
+                    try {
+                        volum = Integer.parseInt(txtVolum.getText().trim());
+                    } catch (Exception ex) {
+                        new Alert(Alert.AlertType.ERROR, "Volum invalid.").show();
+                        return;
+                    }
+                    boolean alcoolica = chkAlcoolica.isSelected();
+                    produsNou = new Bautura(nume, pret, volum, alcoolica);
+                }
+
+                produsRepo.adaugaProdus(produsNou);
+                refreshProduse.run();
+
+                txtNume.clear();
+                txtPret.clear();
+                txtGramaj.clear();
+                txtVolum.clear();
+                chkVegetarian.setSelected(false);
+                chkAlcoolica.setSelected(false);
+            } catch (Exception ex) {
+                ex.printStackTrace();
+                new Alert(Alert.AlertType.ERROR, "Eroare la salvare produs.").show();
+            }
+        });
         Button btnUpdate = new Button("Actualizeaza Pret/Nume");
         btnUpdate.setOnAction(e -> {
             Produs p = table.getSelectionModel().getSelectedItem();
@@ -147,8 +234,53 @@ public class ManagerGUI {
         Button btnExport = new Button("Exporta Meniu JSON");
         Button btnImport = new Button("Importa Meniu JSON");
 
-        HBox form = new HBox(10, txtNume, txtPret, btnUpdate, btnDelete);
         HBox ioButtons = new HBox(10, btnExport, btnImport);
+        ioButtons.setPadding(new Insets(10));
+        ioButtons.setAlignment(Pos.CENTER_LEFT);
+
+        GridPane commonRow = new GridPane();
+        commonRow.setHgap(8);
+        commonRow.setVgap(8);
+
+        commonRow.add(new Label("Tip:"), 0, 0);
+        commonRow.add(cmbTip, 1, 0);
+
+        commonRow.add(new Label("Nume:"), 2, 0);
+        commonRow.add(txtNume, 3, 0);
+
+        commonRow.add(new Label("Pret:"), 4, 0);
+        commonRow.add(txtPret, 5, 0);
+
+// Row 1: two grouped blocks so labels stay near their controls
+        GridPane mancareGrid = new GridPane();
+        mancareGrid.setHgap(8);
+        mancareGrid.setVgap(8);
+
+        mancareGrid.add(new Label("Gramaj:"), 0, 0);
+        mancareGrid.add(txtGramaj, 1, 0);
+        mancareGrid.add(chkVegetarian, 2, 0);
+
+        GridPane bauturaGrid = new GridPane();
+        bauturaGrid.setHgap(8);
+        bauturaGrid.setVgap(8);
+
+        bauturaGrid.add(new Label("Volum:"), 0, 0);
+        bauturaGrid.add(txtVolum, 1, 0);
+        bauturaGrid.add(chkAlcoolica, 2, 0);
+
+        HBox actions = new HBox(8, btnAdd, btnUpdate, btnDelete);
+        actions.setAlignment(Pos.CENTER_LEFT);
+
+        HBox specificsRow = new HBox(18, mancareGrid, bauturaGrid, actions);
+        specificsRow.setAlignment(Pos.CENTER_LEFT);
+
+        VBox form = new VBox(10, commonRow, specificsRow);
+        form.setPadding(new Insets(10));
+
+        txtNume.setPrefWidth(180);
+        txtPret.setPrefWidth(90);
+        txtGramaj.setPrefWidth(110);
+        txtVolum.setPrefWidth(110);
 
         VBox layout = new VBox(10, table, form, new Separator(), new Label("Backup"), ioButtons);
         layout.setPadding(new Insets(10));
